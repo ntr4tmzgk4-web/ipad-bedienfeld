@@ -1,0 +1,14 @@
+# Enthält die PIN, wird beim ersten Start erzeugt
+config.json
+
+# Logs mit Pfaden und IP-Adressen
+log.txt
+*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# Eigene Sounds nicht hochladen
+sounds/*.mp3
+sounds/*.wav
