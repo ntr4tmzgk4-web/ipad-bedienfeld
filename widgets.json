@@ -1,0 +1,366 @@
+{
+  "title": "Bedienfeld",
+  "widgets": [
+    {
+      "id": "prev",
+      "label": "Zurück",
+      "icon": "⏮",
+      "action": "prev_track"
+    },
+    {
+      "id": "playpause",
+      "label": "Play / Pause",
+      "icon": "⏯",
+      "action": "play_pause",
+      "color": "blue"
+    },
+    {
+      "id": "next",
+      "label": "Weiter",
+      "icon": "⏭",
+      "action": "next_track"
+    },
+    {
+      "id": "voldown",
+      "label": "Leiser",
+      "icon": "🔉",
+      "action": "volume_down",
+      "params": {
+        "steps": 5
+      },
+      "long_overlay": "mixer",
+      "long_hint": "halten = Mixer",
+      "hold_ms": 500
+    },
+    {
+      "id": "mute",
+      "label": "Ton aus / an",
+      "icon": "🔇",
+      "action": "mute",
+      "color": "red",
+      "long_overlay": "mixer",
+      "long_hint": "halten = Mixer",
+      "hold_ms": 500
+    },
+    {
+      "id": "volup",
+      "label": "Lauter",
+      "icon": "🔊",
+      "action": "volume_up",
+      "params": {
+        "steps": 5
+      },
+      "long_overlay": "mixer",
+      "long_hint": "halten = Mixer",
+      "hold_ms": 500
+    },
+    {
+      "id": "lock",
+      "label": "PC sperren",
+      "icon": "🔒",
+      "action": "hint",
+      "color": "gray",
+      "params": {
+        "text": "3 Sekunden halten zum Sperren"
+      },
+      "long_action": "lock_screen",
+      "long_hint": "halten = sperren",
+      "hold_ms": 3000
+    },
+    {
+      "id": "shutdown",
+      "label": "PC ausschalten",
+      "icon": "🔒",
+      "action": "hint",
+      "params": {
+        "text": "3 Sekunden halten zum Ausschalten"
+      },
+      "long_action": "shutdown",
+      "long_hint": "halten = aus",
+      "color": "alarm",
+      "hold_ms": 3000
+    },
+    {
+      "id": "min-all",
+      "label": "Alle Fenster runter",
+      "icon": "⬇️",
+      "action": "hotkey",
+      "params": {
+        "keys": "win+m"
+      },
+      "color": "gray"
+    },
+    {
+      "id": "restore-all",
+      "label": "Alle Fenster hoch",
+      "icon": "⬆️",
+      "action": "hotkey",
+      "params": {
+        "keys": "win+shift+m"
+      },
+      "color": "gray"
+    },
+    {
+      "id": "close-all",
+      "label": "Alle Fenster schließen",
+      "icon": "❌",
+      "action": "hint",
+      "params": {
+        "text": "1,5 Sekunden halten zum Schließen"
+      },
+      "long_action": "close_all_windows",
+      "long_hint": "halten = alles zu",
+      "color": "red"
+    },
+    {
+      "id": "discord-mute",
+      "label": "Mikro aus/an",
+      "icon": "🎙️",
+      "action": "discord_mic",
+      "color": "orange"
+    },
+    {
+      "id": "discord-deafen",
+      "label": "Discord Full Mute",
+      "icon": "🎧",
+      "action": "discord_deafen",
+      "color": "red"
+    },
+    {
+      "id": "mic-switch",
+      "label": "Mikro wechseln",
+      "icon": "🔁",
+      "action": "mic_switch",
+      "color": "orange"
+    },
+    {
+      "id": "vm-fix",
+      "label": "Discord-Audio reparieren",
+      "icon": "🛠️",
+      "action": "voicemeeter_fix",
+      "color": "gray"
+    },
+    {
+      "id": "open-claude",
+      "label": "Claude öffnen",
+      "icon": "✳️",
+      "action": "open_app",
+      "params": {
+        "name": "Claude"
+      },
+      "color": "orange",
+      "long_action": "close_app",
+      "long_params": {
+        "process": "claude.exe"
+      }
+    },
+    {
+      "id": "open-mullvad",
+      "label": "Mullvad VPN",
+      "icon": "🛡️",
+      "action": "open_app",
+      "params": {
+        "name": "Mullvad VPN"
+      },
+      "color": "green",
+      "long_action": "close_app",
+      "long_params": {
+        "process": "Mullvad VPN.exe"
+      }
+    },
+    {
+      "id": "open-discord",
+      "label": "Discord öffnen",
+      "icon": "💬",
+      "action": "open_app",
+      "params": {
+        "name": "Discord"
+      },
+      "color": "blue",
+      "long_action": "close_app",
+      "long_params": {
+        "process": "Discord.exe"
+      }
+    },
+    {
+      "id": "open-spotify",
+      "label": "Spotify öffnen",
+      "icon": "🎵",
+      "action": "open_app",
+      "params": {
+        "name": "Spotify"
+      },
+      "color": "green",
+      "long_action": "close_app",
+      "long_params": {
+        "process": "Spotify.exe"
+      }
+    },
+    {
+      "id": "open-edge",
+      "label": "Edge öffnen",
+      "icon": "🌐",
+      "action": "open_app",
+      "params": {
+        "name": "Microsoft Edge"
+      },
+      "color": "blue",
+      "long_action": "close_app",
+      "long_params": {
+        "process": "msedge.exe"
+      }
+    },
+    {
+      "id": "open-youtube",
+      "label": "YouTube",
+      "icon": "▶️",
+      "action": "open_url",
+      "params": {
+        "url": "https://www.youtube.com"
+      },
+      "color": "red"
+    },
+    {
+      "id": "open-twitch",
+      "label": "Twitch",
+      "icon": "🟣",
+      "action": "open_url",
+      "params": {
+        "url": "https://www.twitch.tv"
+      },
+      "color": "blue"
+    },
+    {
+      "id": "sound-1",
+      "label": "Sound 1",
+      "icon": "🔊",
+      "action": "play_sound",
+      "params": {
+        "slot": 1
+      },
+      "long_action": "stop_sounds",
+      "long_hint": "halten = stopp",
+      "hold_ms": 500,
+      "color": "purple",
+      "group": "soundboard"
+    },
+    {
+      "id": "sound-2",
+      "label": "Sound 2",
+      "icon": "🔊",
+      "action": "play_sound",
+      "params": {
+        "slot": 2
+      },
+      "long_action": "stop_sounds",
+      "long_hint": "halten = stopp",
+      "hold_ms": 500,
+      "color": "purple",
+      "group": "soundboard"
+    },
+    {
+      "id": "sound-3",
+      "label": "Sound 3",
+      "icon": "🔊",
+      "action": "play_sound",
+      "params": {
+        "slot": 3
+      },
+      "long_action": "stop_sounds",
+      "long_hint": "halten = stopp",
+      "hold_ms": 500,
+      "color": "purple",
+      "group": "soundboard"
+    },
+    {
+      "id": "sound-4",
+      "label": "Sound 4",
+      "icon": "🔊",
+      "action": "play_sound",
+      "params": {
+        "slot": 4
+      },
+      "long_action": "stop_sounds",
+      "long_hint": "halten = stopp",
+      "hold_ms": 500,
+      "color": "purple",
+      "group": "soundboard"
+    },
+    {
+      "id": "sound-5",
+      "label": "Sound 5",
+      "icon": "🔊",
+      "action": "play_sound",
+      "params": {
+        "slot": 5
+      },
+      "long_action": "stop_sounds",
+      "long_hint": "halten = stopp",
+      "hold_ms": 500,
+      "color": "purple",
+      "group": "soundboard"
+    },
+    {
+      "id": "sound-6",
+      "label": "Sound 6",
+      "icon": "🔊",
+      "action": "play_sound",
+      "params": {
+        "slot": 6
+      },
+      "long_action": "stop_sounds",
+      "long_hint": "halten = stopp",
+      "hold_ms": 500,
+      "color": "purple",
+      "group": "soundboard"
+    },
+    {
+      "id": "sound-7",
+      "label": "Sound 7",
+      "icon": "🔊",
+      "action": "play_sound",
+      "params": {
+        "slot": 7
+      },
+      "long_action": "stop_sounds",
+      "long_hint": "halten = stopp",
+      "hold_ms": 500,
+      "color": "purple",
+      "group": "soundboard"
+    },
+    {
+      "id": "sound-8",
+      "label": "Sound 8",
+      "icon": "🔊",
+      "action": "play_sound",
+      "params": {
+        "slot": 8
+      },
+      "long_action": "stop_sounds",
+      "long_hint": "halten = stopp",
+      "hold_ms": 500,
+      "color": "purple",
+      "group": "soundboard"
+    },
+    {
+      "id": "sound-9",
+      "label": "Sound 9",
+      "icon": "🔊",
+      "action": "play_sound",
+      "params": {
+        "slot": 9
+      },
+      "long_action": "stop_sounds",
+      "long_hint": "halten = stopp",
+      "hold_ms": 500,
+      "color": "purple",
+      "group": "soundboard"
+    }
+  ],
+  "footer_links": [
+    {
+      "label": "Claude-Nutzung",
+      "url": "https://claude.ai/settings/usage"
+    }
+  ]
+}

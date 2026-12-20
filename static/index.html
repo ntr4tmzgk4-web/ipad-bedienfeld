@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bedienfeld">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="manifest" href="/manifest.json">
+<title>Bedienfeld</title>
+<style>
+  :root {
+    --bg: #111317;
+    --card: #1a1a1c;
+    --card-press: #2a2a2e;
+    --text: #eef0f4;
+    --muted: #8a909c;
+    --blue: #2f6fed;
+    --red: #d64545;
+    --green: #2e9e5b;
+    --orange: #e08a1e;
+    --gray: #3a3f4b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: #000; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #000; }
+  html, body { margin: 0; height: 100%; color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-user-select: none; user-select: none; }
+  body { padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+                  max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0; }
+  #status { font-size: 14px; color: var(--muted); }
+  #status.ok { color: #5ad18b; }
+  #status.err { color: #ff7a7a; }
+
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .btn { aspect-ratio: 1 / 1; border: 0; border-radius: 20px; background: var(--card); color: var(--text);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    font: inherit; font-size: 16px; cursor: pointer; transition: transform .08s, background .15s; }
+  .btn:active { transform: scale(.95); background: var(--card-press); }
+  .btn { position: relative; overflow: hidden; -webkit-touch-callout: none; touch-action: manipulation; }
+  .btn .hold { position: absolute; left: 0; bottom: 0; height: 6px; width: 0; background: rgba(255,255,255,.85); }
+  .btn.holding .hold { width: 100%; transition: width var(--hold, 1.5s) linear; }
+  .btn .hint { position: absolute; top: 8px; right: 10px; font-size: 11px; opacity: .55; }
+  .btn .icon { font-size: 46px; line-height: 1; }
+  .btn.blue   { background: var(--blue); }
+  .btn.red    { background: var(--red); }
+  .btn.green  { background: var(--green); }
+  .btn.orange { background: var(--orange); }
+  .btn.gray   { background: var(--gray); }
+  .btn.purple { background: #6d3fd1; }
+  .group-title { margin: 26px 0 12px; font-size: 18px; font-weight: 600; color: var(--muted); }
+  .btn.alarm  { background: #ff0000; color: #fff; font-weight: 700;
+    box-shadow: 0 0 22px rgba(255,0,0,.75); }
+  .btn.flash-ok  { box-shadow: 0 0 0 4px #5ad18b inset; }
+  .btn.flash-err { box-shadow: 0 0 0 4px #ff7a7a inset; }
+
+  #login { max-width: 320px; margin: 15vh auto 0; text-align: center; display: none; }
+  #login input { width: 100%; font-size: 28px; text-align: center; letter-spacing: 6px; padding: 14px;
+    border-radius: 14px; border: 1px solid var(--gray); background: var(--card); color: var(--text); }
+  #login button { margin-top: 14px; width: 100%; padding: 14px; font-size: 18px; border: 0;
+    border-radius: 14px; background: var(--blue); color: white; }
+  #login p { color: var(--muted); }
+  .dialog { max-width: 320px; margin: 12vh auto 0; text-align: center; }
+  .dialog input { width: 100%; font-size: 24px; text-align: center; letter-spacing: 6px; padding: 12px;
+    margin-top: 10px; border-radius: 14px; border: 1px solid var(--gray); background: var(--card); color: var(--text); }
+  .dialog button { margin-top: 12px; width: 100%; padding: 14px; font-size: 18px; border: 0;
+    border-radius: 14px; background: var(--blue); color: white; }
+  .dialog button.secondary { background: var(--gray); }
+  .dialog p { color: var(--muted); }
+  #pinErr { color: #ff7a7a; }
+
+  /* Lautstärke-Mixer */
+  #mixer { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.55); padding: 20px; }
+  #mixer .sheet { width: min(640px, 100%); max-height: 88vh; overflow-y: auto; border-radius: 22px; padding: 20px 22px;
+    background: rgba(18,24,40,.92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  #mixer .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  #mixer .close { border: 0; background: var(--gray); color: #fff; font-size: 18px; padding: 10px 18px; border-radius: 12px; }
+  .mrow { display: grid; grid-template-columns: 1fr 52px; gap: 6px 12px; align-items: center;
+    padding: 12px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .mrow.inactive .mname { opacity: .5; }
+  .mrow.master .mname { font-weight: 700; }
+  .mname { font-size: 16px; display: flex; justify-content: space-between; }
+  .mname .pct { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .mrow input[type=range] { grid-column: 1; width: 100%; height: 34px; accent-color: #4f8dff; }
+  .mrow .mute { grid-column: 2; grid-row: 1 / span 2; border: 0; border-radius: 12px; height: 48px;
+    font-size: 22px; background: var(--gray); color: #fff; }
+  .mrow .mute.on { background: var(--red); }
+  #mixerErr { color: #ff7a7a; min-height: 1em; }
+
+  footer { margin-top: 24px; text-align: center; }
+  footer a { color: var(--muted); font-size: 13px; text-decoration: none; }
+  #links { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+    display: flex; gap: 10px; }
+  #links a { background: var(--card); color: var(--text); padding: 10px 14px; border-radius: 12px;
+    font-size: 14px; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>Bedienfeld</h1>
+  <p>PIN eingeben (steht im Fenster auf dem PC)</p>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+  <button id="loginBtn">Verbinden</button>
+  <p id="loginErr"></p>
+</div>
+
+<div id="pinChange" class="dialog" style="display:none">
+  <h1>PIN ändern</h1>
+  <p>Neue PIN (4 bis 8 Ziffern)</p>
+  <input id="newPin1" type="password" inputmode="numeric" autocomplete="off" placeholder="Neue PIN">
+  <input id="newPin2" type="password" inputmode="numeric" autocomplete="off" placeholder="Wiederholen">
+  <button id="pinSave">Speichern</button>
+  <button id="pinCancel" class="secondary">Abbrechen</button>
+  <p id="pinErr"></p>
+</div>
+
+<div id="mixer">
+  <div class="sheet">
+    <div class="top"><h1>Lautstärke</h1><button class="close" id="mixerClose">Fertig</button></div>
+    <div id="mixerList"></div>
+    <p id="mixerErr"></p>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <header>
+    <h1 id="title">Bedienfeld</h1>
+    <span id="status"></span>
+  </header>
+  <div id="grid"></div>
+  <div id="groups"></div>
+  <div id="links"></div>
+  <footer><a href="#" id="reload">Neu laden</a> &nbsp;·&nbsp; <a href="#" id="changePin">PIN ändern</a> &nbsp;·&nbsp; <a href="#" id="logout">Abmelden</a></footer>
+</div>
+
+<script>
+  const store = {
+    get() { try { return localStorage.getItem("bedienfeld-pin") || ""; } catch { return ""; } },
+    set(v) { try { localStorage.setItem("bedienfeld-pin", v); } catch {} },
+    clear() { try { localStorage.removeItem("bedienfeld-pin"); } catch {} },
+  };
+  let pin = store.get();
+
+  const $ = (id) => document.getElementById(id);
+  let statusTimer;
+  function setStatus(text, cls) {
+    const s = $("status");
+    s.textContent = text;
+    s.className = cls || "";
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { s.textContent = ""; s.className = ""; }, 2500);
+  }
+
+  function showLogin(msg) {
+    $("app").style.display = "none";
+    $("login").style.display = "block";
+    $("loginErr").textContent = msg || "";
+    $("pin").value = "";
+  }
+
+  async function loadWidgets() {
+    let res;
+    try {
+      res = await fetch("/api/widgets", { headers: { "X-PIN": pin } });
+    } catch {
+      return showLogin("PC nicht erreichbar. Läuft der Server?");
+    }
+    if (res.status === 401) return showLogin(pin ? "PIN falsch" : "");
+    const data = await res.json();
+    if (!res.ok) { showLogin(data.error || "Fehler"); return; }
+
+    $("login").style.display = "none";
+    $("app").style.display = "block";
+    $("title").textContent = data.title || "Bedienfeld";
+    document.title = data.title || "Bedienfeld";
+
+    $("groups").innerHTML = "";
+    const links = $("links");
+    links.innerHTML = "";
+    for (const l of data.footer_links || []) {
+      const a = document.createElement("a");
+      a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = l.label;
+      links.append(a);
+    }
+
+    const grid = $("grid");
+    grid.innerHTML = "";
+    // Knöpfe mit "group" kommen in eine eigene Reihe darunter (z. B. Soundboard)
+    const groupGrids = {};
+    for (const w of data.widgets || []) {
+      let target = grid;
+      if (w.group) {
+        if (!groupGrids[w.group]) {
+          const title = document.createElement("div");
+          title.className = "group-title";
+          title.textContent = w.group === "soundboard" ? "Soundboard" : w.group;
+          const g = document.createElement("div");
+          g.className = "grid";
+          g.style.display = "grid";
+          g.style.gridTemplateColumns = "repeat(auto-fill, minmax(118px, 1fr))";
+          g.style.gap = "14px";
+          groupGrids[w.group] = g;
+          $("groups").append(title, g);
+        }
+        target = groupGrids[w.group];
+      }
+      const b = document.createElement("button");
+      b.className = "btn" + (w.color ? " " + w.color : "");
+      const icon = document.createElement("span");
+      icon.className = "icon";
+      icon.textContent = w.icon || "•";
+      const label = document.createElement("span");
+      label.textContent = w.label || w.id;
+      b.append(icon, label);
+      if (w.long_action || w.long_overlay) {
+        const hold = document.createElement("span");
+        hold.className = "hold";
+        const hint = document.createElement("span");
+        hint.className = "hint";
+        hint.textContent = w.long_hint || "halten = zu";
+        b.append(hold, hint);
+      }
+      attachPress(b, w);
+      target.append(b);
+    }
+  }
+
+  // Kurz tippen = normale Aktion. Halten (hold_ms, Standard 1,5 s) = long_action (z. B. Programm schließen).
+  function attachPress(b, w) {
+    let timer = null, firedLong = false;
+    const start = (e) => {
+      e.preventDefault();
+      firedLong = false;
+      if (!w.long_action && !w.long_overlay) return;
+      const ms = w.hold_ms || 1500;
+      b.style.setProperty("--hold", ms / 1000 + "s");
+      b.classList.add("holding");
+      timer = setTimeout(() => {
+        firedLong = true;
+        b.classList.remove("holding");
+        if (w.long_overlay === "mixer") openMixer();
+        else run(w, b, true);
+      }, ms);
+    };
+    const end = (e) => {
+      e.preventDefault();
+      clearTimeout(timer);
+      b.classList.remove("holding");
+      if (!firedLong && e.type === "pointerup") run(w, b, false);
+      firedLong = true; // verhindert doppeltes Auslösen
+    };
+    b.addEventListener("pointerdown", start);
+    b.addEventListener("pointerup", end);
+    b.addEventListener("pointercancel", end);
+    b.addEventListener("pointerleave", end);
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  async function run(w, btn, long) {
+    try {
+      const res = await fetch("/api/action/" + encodeURIComponent(w.id) + (long ? "?long=1" : ""), {
+        method: "POST", headers: { "X-PIN": pin },
+      });
+      if (res.status === 401) return showLogin("PIN falsch");
+      const data = await res.json();
+      if (data.ok) {
+        flash(btn, "flash-ok");
+        setStatus(typeof data.result === "string" ? data.result : (w.label + " ✓"), "ok");
+      } else {
+        flash(btn, "flash-err");
+        setStatus(data.error || "Fehler", "err");
+      }
+    } catch {
+      flash(btn, "flash-err");
+      setStatus("PC nicht erreichbar", "err");
+    }
+  }
+
+  function flash(btn, cls) {
+    btn.classList.add(cls);
+    setTimeout(() => btn.classList.remove(cls), 350);
+  }
+
+  $("loginBtn").addEventListener("click", () => { pin = $("pin").value.trim(); store.set(pin); loadWidgets(); });
+  $("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") $("loginBtn").click(); });
+  $("reload").addEventListener("click", (e) => { e.preventDefault(); loadWidgets(); });
+  $("logout").addEventListener("click", (e) => { e.preventDefault(); store.clear(); pin = ""; showLogin(""); });
+
+  $("changePin").addEventListener("click", (e) => {
+    e.preventDefault();
+    $("app").style.display = "none";
+    $("pinChange").style.display = "block";
+    $("newPin1").value = ""; $("newPin2").value = ""; $("pinErr").textContent = "";
+  });
+  $("pinCancel").addEventListener("click", () => {
+    $("pinChange").style.display = "none";
+    $("app").style.display = "block";
+  });
+  $("pinSave").addEventListener("click", async () => {
+    const a = $("newPin1").value.trim(), b = $("newPin2").value.trim();
+    if (!/^\d{4,8}$/.test(a)) { $("pinErr").textContent = "Die PIN muss 4 bis 8 Ziffern haben"; return; }
+    if (a !== b) { $("pinErr").textContent = "Die beiden PINs sind nicht gleich"; return; }
+    try {
+      const res = await fetch("/api/pin", {
+        method: "POST", headers: { "X-PIN": pin, "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: a }),
+      });
+      const data = await res.json();
+      if (!data.ok) { $("pinErr").textContent = data.error || "Fehler"; return; }
+      pin = a; store.set(pin);
+      $("pinChange").style.display = "none";
+      $("app").style.display = "block";
+      setStatus("PIN geändert ✓", "ok");
+    } catch {
+      $("pinErr").textContent = "PC nicht erreichbar";
+    }
+  });
+
+  // ---------- Lautstärke-Mixer ----------
+  let mixerTimer = null, dragging = false;
+  const sendTimers = {}, sendPending = {};
+
+  async function openMixer() {
+    $("mixer").style.display = "flex";
+    $("mixerErr").textContent = "";
+    await loadMixer();
+    clearInterval(mixerTimer);
+    mixerTimer = setInterval(() => { if (!dragging) loadMixer(); }, 3000);
+  }
+  function closeMixer() {
+    $("mixer").style.display = "none";
+    clearInterval(mixerTimer);
+  }
+  $("mixerClose").addEventListener("click", closeMixer);
+  $("mixer").addEventListener("click", (e) => { if (e.target.id === "mixer") closeMixer(); });
+
+  async function loadMixer() {
+    try {
+      const res = await fetch("/api/mixer", { headers: { "X-PIN": pin } });
+      const data = await res.json();
+      if (!data.ok) { $("mixerErr").textContent = data.error || "Fehler"; return; }
+      $("mixerErr").textContent = "";
+      renderMixer(data);
+    } catch {
+      $("mixerErr").textContent = "PC nicht erreichbar";
+    }
+  }
+
+  function renderMixer(data) {
+    const list = $("mixerList");
+    list.innerHTML = "";
+    list.append(mixerRow({ id: "master", name: "Gesamt", ...data.master, active: true }, true));
+    for (const a of data.apps) list.append(mixerRow(a, false));
+    if (!data.apps.length) {
+      const empty = document.createElement("p");
+      empty.style.color = "var(--muted)";
+      empty.textContent = "Gerade spielt kein Programm Ton ab.";
+      list.append(empty);
+    }
+  }
+
+  function mixerRow(a, isMaster) {
+    const row = document.createElement("div");
+    row.className = "mrow" + (isMaster ? " master" : "") + (a.active ? "" : " inactive");
+    const name = document.createElement("div");
+    name.className = "mname";
+    const label = document.createElement("span");
+    label.textContent = a.name + (a.active || isMaster ? "" : " (still)");
+    const pct = document.createElement("span");
+    pct.className = "pct";
+    pct.textContent = Math.round(a.volume * 100) + " %";
+    name.append(label, pct);
+    const slider = document.createElement("input");
+    slider.type = "range"; slider.min = 0; slider.max = 100; slider.value = Math.round(a.volume * 100);
+    slider.addEventListener("pointerdown", () => { dragging = true; });
+    slider.addEventListener("input", () => {
+      pct.textContent = slider.value + " %";
+      sendMixer(a.id, { volume: slider.value / 100 });
+    });
+    slider.addEventListener("change", () => { dragging = false; });
+    const mute = document.createElement("button");
+    mute.className = "mute" + (a.muted ? " on" : "");
+    mute.textContent = a.muted ? "🔇" : "🔊";
+    mute.addEventListener("click", async () => {
+      a.muted = !a.muted;
+      mute.className = "mute" + (a.muted ? " on" : "");
+      mute.textContent = a.muted ? "🔇" : "🔊";
+      await postMixer({ target: a.id, mute: a.muted });
+    });
+    row.append(name, mute, slider);
+    return row;
+  }
+
+  // Beim Schieben höchstens alle 120 ms senden, damit der PC nicht überflutet wird
+  function sendMixer(target, body) {
+    sendPending[target] = body;
+    if (sendTimers[target]) return;
+    sendTimers[target] = setTimeout(() => {
+      sendTimers[target] = null;
+      postMixer({ target, ...sendPending[target] });
+    }, 120);
+  }
+
+  async function postMixer(body) {
+    try {
+      const res = await fetch("/api/mixer", {
+        method: "POST", headers: { "X-PIN": pin, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      $("mixerErr").textContent = data.ok ? "" : (data.error || "Fehler");
+    } catch {
+      $("mixerErr").textContent = "PC nicht erreichbar";
+    }
+  }
+
+  // Beim Zurückkehren zur App die Knöpfe neu laden (z. B. nach Änderungen durch Claude Code)
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && pin) loadWidgets(); });
+
+  if (pin) loadWidgets(); else showLogin("");
+</script>
+</body>
+</html>

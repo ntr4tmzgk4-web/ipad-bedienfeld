@@ -1,0 +1,6 @@
+pystray
+pillow
+pycaw
+sounddevice
+soundfile
+numpy
